@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>대학생활 예상 생활비 계산기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Hide number input arrows */
+        input[type="text"] {
+            text-align: right;
+        }
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .hidden-element {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen pb-12">
+
+    <div class="max-w-7xl mx-auto px-4 pt-10 pb-6">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-bold text-indigo-900 mb-3 flex justify-center items-center gap-3">
+                <i data-lucide="graduation-cap" class="w-10 h-10 text-indigo-600"></i>
+                대학생활 4년 생활비 계산기
+            </h1>
+            <p class="text-gray-500">항목별 비용을 입력하고 각 주거 형태별로 <b>저장</b>하여 예산을 비교해 보세요.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- 왼쪽: 입력 폼 -->
+            <div class="lg:col-span-6 xl:col-span-5 space-y-6">
+                
+                <!-- 1. 주거비 설정 및 선택 -->
+                <div class="glass-card rounded-2xl shadow-sm p-6 md:p-8">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="p-2 bg-blue-100 rounded-lg text-blue-600"><i data-lucide="home" class="w-5 h-5"></i></div>
+                        <h2 class="text-xl font-bold text-gray-800">주거비 설정 <span class="text-sm font-normal text-gray-500">(월 기준)</span></h2>
+                    </div>
+
+                    <!-- 주거 형태 선택 (라디오 버튼) -->
+                    <div class="grid grid-cols-3 gap-3 mb-6">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="housingType" value="dorm" class="peer sr-only" checked>
+                            <div class="text-center py-3 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-600 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-700 font-bold transition-all">
+                                기숙사
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="housingType" value="rent" class="peer sr-only">
+                            <div class="text-center py-3 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-600 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-700 font-bold transition-all">
+                                자취
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="housingType" value="commute" class="peer sr-only">
+                            <div class="text-center py-3 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-600 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-700 font-bold transition-all">
+                                통학
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- 기숙사비 입력 -->
+                    <div id="housing-input-dorm" class="space-y-2">
+                        <label class="block text-sm font-medium text-gray-700">기숙사비 (월 환산)</label>
+                        <div class="relative">
+                            <input type="text" id="dormCost" class="w-full pl-3 pr-8 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all number-input text-lg font-medium" value="300,000">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">원</span>
+                        </div>
+                        <p class="text-xs text-gray-500 mt-1">학기당 기숙사비를 개월 수로 나누어 입력해 주세요.</p>
+                    </div>
+
+                    <!-- 자취비 입력 -->
+                    <div id="housing-input-rent" class="space-y-2 hidden-element">
+                        <label class="block text-sm font-medium text-gray-700">자취비 (월세 + 관리비 등)</label>
+                        <div class="relative">
+                            <input type="text" id="rentCost" class="w-full pl-3 pr-8 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all number-input text-lg font-medium" value="600,000">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">원</span>
+                        </div>
+                    </div>
+
+                    <!-- 통학비 입력 -->
+                    <div id="housing-input-commute" class="space-y-2 hidden-element">
+                        <label class="block text-sm font-medium text-gray-700">통학비 (월 교통비)</label>
+                        <div class="relative">
+                            <input type="text" id="commuteCost" class="w-full pl-3 pr-8 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all number-input text-lg font-medium" value="100,000">
+                            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">원</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 학비 및 교재비 (학기 기준) -->
+                <div class="glass-card rounded-2xl shadow-sm p-6 md:p-8">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="p-2 bg-indigo-100 rounded-lg text-indigo-600"><i data-lucide="book-open" class="w-5 h-5"></i></div>
+                        <h2 class="text-xl font-bold text-gray-800">학비 관련 <span class="text-sm font-normal text-gray-500">(1학기 기준)</span></h2>
+                    </div>
+
+                    <!-- 대학 유형 선택 (국립대 / 사립대) -->
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="univType" value="national" class="peer sr-only" checked>
+                            <div class="text-center py-3 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-600 peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-700 font-bold transition-all">
+                                국립대
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="univType" value="private" class="peer sr-only">
+                            <div class="text-center py-3 rounded-xl border-2 border-gray-200 bg-gray-50 text-gray-600 peer-checked:bg-indigo-50 peer-checked:border-indigo-500 peer-checked:text-indigo-700 font-bold transition-all">
+                                사립대
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">등록금 (1학기)</label>
+                            <div class="relative">
+                                <input type="text" id="tuitionCost" class="w-full pl-3 pr-8 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all number-input font-medium" value="2,500,000">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">원</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">교재비 등 (1학기)</label>
+                            <div class="relative">
+                                <input type="text" id="bookCost" class="w-full pl-3 pr-8 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all number-input font-medium" value="150,000">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">원</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 일반 생활비 (월 기준) -->
+                <div class="glass-card rounded-2xl shadow-sm p-6 md:p-8">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="p-2 bg-emerald-100 rounded-lg text-emerald-600"><i data-lucide="coffee" class="w-5 h-5"></i></div>
+                        <h2 class="text-xl font-bold text-gray-800">일반 생활비 <span class="text-sm font-normal text-gray-500">(월 기준)</span></h2>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">식사비 (외식, 장보기)</label>
+                            <div class="relative">
+                                <input type="text" id="foodCost" class="w-full pl-3 pr-8 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all number-input font-medium" value="400,000">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">원</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">의류 및 미용</label>
+                            <div class="relative">
+                                <input type="text" id="clothesCost" class="w-full pl-3 pr-8 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all number-input font-medium" value="100,000">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">원</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">통신비 (휴대폰)</label>
+                            <div class="relative">
+                                <input type="text" id="phoneCost" class="w-full pl-3 pr-8 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all number-input font-medium" value="50,000">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">원</span>
+                            </div>
+                        </div>
+                        <div class="space-y-1">
+                            <label class="block text-sm font-medium text-gray-700">기타 (여가, 데이트 등)</label>
+                            <div class="relative">
+                                <input type="text" id="miscCost" class="w-full pl-3 pr-8 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none transition-all number-input font-medium" value="200,000">
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">원</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 오른쪽: 결과 요약 및 비교 -->
+            <div class="lg:col-span-6 xl:col-span-7 space-y-6">
+                
+                <!-- 실시간 요약 및 저장 버튼 -->
+                <div class="bg-gradient-to-br from-indigo-800 to-blue-900 rounded-3xl shadow-xl p-8 text-white sticky top-6">
+                    <div class="flex justify-between items-start mb-6 border-b border-white/20 pb-6">
+                        <div>
+                            <p class="text-indigo-200 font-medium mb-1 flex items-center gap-2">
+                                <i data-lucide="activity" class="w-4 h-4"></i> 실시간 4년 예상 비용
+                            </p>
+                            <div class="text-3xl md:text-4xl font-bold mt-1 tracking-tight flex items-baseline gap-1">
+                                <span id="currentTotal4Years">0</span>
+                            </div>
+                            <p class="text-sm text-indigo-200 mt-2">현재 선택: <strong class="text-white" id="currentHousingText">국립대 + 기숙사</strong></p>
+                        </div>
+                        
+                        <!-- 저장 버튼 -->
+                        <button id="btnSaveScenario" class="bg-blue-500 hover:bg-blue-400 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-transform transform active:scale-95 flex items-center gap-2">
+                            <i data-lucide="save" class="w-5 h-5"></i>
+                            <span id="saveBtnText">국립대+기숙사 저장</span>
+                        </button>
+                    </div>
+
+                    <!-- 실시간 항목별 그래프 -->
+                    <div>
+                        <p class="text-sm text-indigo-200 mb-2">비용 구성 비율</p>
+                        <div class="w-full h-4 bg-indigo-950/50 rounded-full flex overflow-hidden">
+                            <div id="barTuition" class="bg-blue-400 h-full progress-bar" title="학비"></div>
+                            <div id="barHousing" class="bg-emerald-400 h-full progress-bar" title="주거비"></div>
+                            <div id="barLiving" class="bg-amber-400 h-full progress-bar" title="생활비"></div>
+                        </div>
+                        <div class="flex justify-between text-xs text-indigo-200 mt-3">
+                            <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-400"></span>학비/교재 (<span id="pctTuition">0</span>%)</div>
+                            <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-400"></span>주거비 (<span id="pctHousing">0</span>%)</div>
+                            <div class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-amber-400"></span>생활비 (<span id="pctLiving">0</span>%)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6가지 버전 비교 영역 -->
+                <div class="glass-card rounded-2xl shadow-sm p-6 md:p-8">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2 border-b pb-4">
+                        <i data-lucide="columns" class="w-6 h-6 text-indigo-600"></i> 국립대 vs 사립대 4년 총액 비교
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        
+                        <!-- 국립대 컬럼 -->
+                        <div class="space-y-4">
+                            <h4 class="text-lg font-bold text-indigo-900 border-b-2 border-indigo-100 pb-2 flex items-center gap-2">
+                                <i data-lucide="building-2" class="w-5 h-5"></i> 국립대 진학 시
+                            </h4>
+                            
+                            <!-- 국립-기숙사 슬롯 -->
+                            <div class="border border-gray-200 rounded-xl p-5 bg-white relative shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs">기숙사</span>
+                                </div>
+                                <div id="slot-national-dorm-empty" class="flex flex-col items-center justify-center text-gray-400 py-6">
+                                    <span class="text-sm">저장된 데이터 없음</span>
+                                </div>
+                                <div id="slot-national-dorm-data" class="hidden-element">
+                                    <div class="text-2xl font-bold text-indigo-900 mb-4 pb-4 border-b border-gray-100 text-center">
+                                        <span id="saved-national-dorm-total">0</span>
+                                    </div>
+                                    <div class="space-y-3 text-sm text-gray-600 px-2">
+                                        <div class="flex justify-between items-center">
+                                            <span>주거비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-national-dorm-housing">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>생활비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-national-dorm-living">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>학비 (학기)</span>
+                                            <span class="font-bold text-gray-800" id="saved-national-dorm-tuition">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 국립-자취 슬롯 -->
+                            <div class="border border-gray-200 rounded-xl p-5 bg-white relative shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs">자취</span>
+                                </div>
+                                <div id="slot-national-rent-empty" class="flex flex-col items-center justify-center text-gray-400 py-6">
+                                    <span class="text-sm">저장된 데이터 없음</span>
+                                </div>
+                                <div id="slot-national-rent-data" class="hidden-element">
+                                    <div class="text-2xl font-bold text-indigo-900 mb-4 pb-4 border-b border-gray-100 text-center">
+                                        <span id="saved-national-rent-total">0</span>
+                                    </div>
+                                    <div class="space-y-3 text-sm text-gray-600 px-2">
+                                        <div class="flex justify-between items-center">
+                                            <span>주거비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-national-rent-housing">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>생활비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-national-rent-living">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>학비 (학기)</span>
+                                            <span class="font-bold text-gray-800" id="saved-national-rent-tuition">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 국립-통학 슬롯 -->
+                            <div class="border border-gray-200 rounded-xl p-5 bg-white relative shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-3 py-1 bg-indigo-100 text-indigo-700 font-bold rounded-lg text-xs">통학</span>
+                                </div>
+                                <div id="slot-national-commute-empty" class="flex flex-col items-center justify-center text-gray-400 py-6">
+                                    <span class="text-sm">저장된 데이터 없음</span>
+                                </div>
+                                <div id="slot-national-commute-data" class="hidden-element">
+                                    <div class="text-2xl font-bold text-indigo-900 mb-4 pb-4 border-b border-gray-100 text-center">
+                                        <span id="saved-national-commute-total">0</span>
+                                    </div>
+                                    <div class="space-y-3 text-sm text-gray-600 px-2">
+                                        <div class="flex justify-between items-center">
+                                            <span>주거비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-national-commute-housing">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>생활비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-national-commute-living">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>학비 (학기)</span>
+                                            <span class="font-bold text-gray-800" id="saved-national-commute-tuition">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 사립대 컬럼 -->
+                        <div class="space-y-4">
+                            <h4 class="text-lg font-bold text-orange-900 border-b-2 border-orange-100 pb-2 flex items-center gap-2">
+                                <i data-lucide="building" class="w-5 h-5"></i> 사립대 진학 시
+                            </h4>
+                            
+                            <!-- 사립-기숙사 슬롯 -->
+                            <div class="border border-gray-200 rounded-xl p-5 bg-white relative shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-3 py-1 bg-orange-100 text-orange-700 font-bold rounded-lg text-xs">기숙사</span>
+                                </div>
+                                <div id="slot-private-dorm-empty" class="flex flex-col items-center justify-center text-gray-400 py-6">
+                                    <span class="text-sm">저장된 데이터 없음</span>
+                                </div>
+                                <div id="slot-private-dorm-data" class="hidden-element">
+                                    <div class="text-2xl font-bold text-orange-900 mb-4 pb-4 border-b border-gray-100 text-center">
+                                        <span id="saved-private-dorm-total">0</span>
+                                    </div>
+                                    <div class="space-y-3 text-sm text-gray-600 px-2">
+                                        <div class="flex justify-between items-center">
+                                            <span>주거비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-private-dorm-housing">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>생활비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-private-dorm-living">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>학비 (학기)</span>
+                                            <span class="font-bold text-gray-800" id="saved-private-dorm-tuition">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 사립-자취 슬롯 -->
+                            <div class="border border-gray-200 rounded-xl p-5 bg-white relative shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-3 py-1 bg-orange-100 text-orange-700 font-bold rounded-lg text-xs">자취</span>
+                                </div>
+                                <div id="slot-private-rent-empty" class="flex flex-col items-center justify-center text-gray-400 py-6">
+                                    <span class="text-sm">저장된 데이터 없음</span>
+                                </div>
+                                <div id="slot-private-rent-data" class="hidden-element">
+                                    <div class="text-2xl font-bold text-orange-900 mb-4 pb-4 border-b border-gray-100 text-center">
+                                        <span id="saved-private-rent-total">0</span>
+                                    </div>
+                                    <div class="space-y-3 text-sm text-gray-600 px-2">
+                                        <div class="flex justify-between items-center">
+                                            <span>주거비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-private-rent-housing">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>생활비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-private-rent-living">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>학비 (학기)</span>
+                                            <span class="font-bold text-gray-800" id="saved-private-rent-tuition">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 사립-통학 슬롯 -->
+                            <div class="border border-gray-200 rounded-xl p-5 bg-white relative shadow-sm">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="px-3 py-1 bg-orange-100 text-orange-700 font-bold rounded-lg text-xs">통학</span>
+                                </div>
+                                <div id="slot-private-commute-empty" class="flex flex-col items-center justify-center text-gray-400 py-6">
+                                    <span class="text-sm">저장된 데이터 없음</span>
+                                </div>
+                                <div id="slot-private-commute-data" class="hidden-element">
+                                    <div class="text-2xl font-bold text-orange-900 mb-4 pb-4 border-b border-gray-100 text-center">
+                                        <span id="saved-private-commute-total">0</span>
+                                    </div>
+                                    <div class="space-y-3 text-sm text-gray-600 px-2">
+                                        <div class="flex justify-between items-center">
+                                            <span>주거비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-private-commute-housing">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>생활비 (월)</span>
+                                            <span class="font-bold text-gray-800" id="saved-private-commute-living">0</span>
+                                        </div>
+                                        <div class="flex justify-between items-center">
+                                            <span>학비 (학기)</span>
+                                            <span class="font-bold text-gray-800" id="saved-private-commute-tuition">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 제작자 표시 영역 -->
+    <footer class="text-center mt-4 mb-8 text-gray-400 text-sm font-medium">
+        제작: 충주중산고등학교 민경업
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Constants
+        const MONTHS_IN_YEAR = 12;
+        const SEMESTERS_IN_YEAR = 2;
+        const TOTAL_MONTHS = 48; // 4년
+        const TOTAL_SEMESTERS = 8; // 4년
+
+        // Data Storage for 6 versions (Univ + Housing)
+        const savedScenarios = {
+            'national-dorm': null,
+            'national-rent': null,
+            'national-commute': null,
+            'private-dorm': null,
+            'private-rent': null,
+            'private-commute': null
+        };
+
+        const housingNames = {
+            'dorm': '기숙사',
+            'rent': '자취',
+            'commute': '통학'
+        };
+
+        const univNames = {
+            'national': '국립대',
+            'private': '사립대'
+        };
+
+        // Formatters
+        const formatNumber = (num) => isNaN(num) ? '0' : num.toLocaleString('ko-KR');
+        const parseNumber = (str) => parseInt(str.replace(/[^0-9]/g, ''), 10) || 0;
+        
+        // 가독성 좋은 '만 원' 단위 포맷터
+        const formatKoreanCurrency = (num) => {
+            if (num === 0) return '0원';
+            const man = Math.floor(num / 10000);
+            const remainder = num % 10000;
+            let str = '';
+            if (man > 0) str += man.toLocaleString() + '만 ';
+            if (remainder > 0) str += remainder.toLocaleString();
+            return str.trim() + '원';
+        };
+
+        // DOM Elements
+        const inputs = document.querySelectorAll('.number-input');
+        const housingRadios = document.querySelectorAll('input[name="housingType"]');
+        const univRadios = document.querySelectorAll('input[name="univType"]');
+        const btnSaveScenario = document.getElementById('btnSaveScenario');
+
+        // Initialize Events
+        inputs.forEach(input => {
+            input.addEventListener('input', function(e) {
+                // 커서 위치 유지를 위한 로직 추가
+                let rawValue = e.target.value.replace(/[^0-9]/g, '');
+                if (rawValue !== '') {
+                    e.target.value = formatNumber(parseInt(rawValue, 10));
+                } else {
+                    e.target.value = '';
+                }
+                calculateCurrent(); // 실시간 계산
+            });
+        });
+
+        housingRadios.forEach(radio => {
+            radio.addEventListener('change', function() {
+                updateSelectionUI();
+                calculateCurrent();
+            });
+        });
+
+        univRadios.forEach(radio => {
+            radio.addEventListener('change', function(e) {
+                const tuitionInput = document.getElementById('tuitionCost');
+                if(e.target.value === 'national') {
+                    tuitionInput.value = formatNumber(2500000);
+                } else {
+                    tuitionInput.value = formatNumber(4500000);
+                }
+                updateSelectionUI();
+                calculateCurrent();
+            });
+        });
+
+        btnSaveScenario.addEventListener('click', saveCurrentScenario);
+
+        // 1. 선택된 주거형태/대학에 따라 UI 업데이트
+        function updateSelectionUI() {
+            const activeHousingElement = document.querySelector('input[name="housingType"]:checked');
+            const activeUnivElement = document.querySelector('input[name="univType"]:checked');
+            
+            const activeHousing = activeHousingElement ? activeHousingElement.value : 'dorm';
+            const activeUniv = activeUnivElement ? activeUnivElement.value : 'national';
+            
+            // 모든 주거 입력창 숨기기
+            document.getElementById('housing-input-dorm').classList.add('hidden-element');
+            document.getElementById('housing-input-rent').classList.add('hidden-element');
+            document.getElementById('housing-input-commute').classList.add('hidden-element');
+            
+            // 선택된 입력창만 보이기
+            document.getElementById(`housing-input-${activeHousing}`).classList.remove('hidden-element');
+
+            // 텍스트 업데이트 (HTML에 존재하는 ID인지 확실하게 적용)
+            const comboText = `${univNames[activeUniv]} + ${housingNames[activeHousing]}`;
+            
+            const currentHousingText = document.getElementById('currentHousingText');
+            if (currentHousingText) {
+                currentHousingText.innerText = comboText;
+            }
+            
+            const saveBtnText = document.getElementById('saveBtnText');
+            if (saveBtnText) {
+                saveBtnText.innerText = `${comboText} 저장`;
+            }
+        }
+
+        // 2. 실시간 자동 계산 함수
+        function calculateCurrent() {
+            const activeHousingElement = document.querySelector('input[name="housingType"]:checked');
+            const activeHousing = activeHousingElement ? activeHousingElement.value : 'dorm';
+            
+            // 데이터 수집
+            const housingMonthly = parseNumber(document.getElementById(`${activeHousing}Cost`).value);
+            const semesterTuition = parseNumber(document.getElementById('tuitionCost').value) + parseNumber(document.getElementById('bookCost').value);
+            const monthlyLiving = parseNumber(document.getElementById('foodCost').value) + 
+                                  parseNumber(document.getElementById('clothesCost').value) + 
+                                  parseNumber(document.getElementById('phoneCost').value) + 
+                                  parseNumber(document.getElementById('miscCost').value);
+
+            // 4년 총합 계산
+            const totalTuition = semesterTuition * TOTAL_SEMESTERS;
+            const totalHousing = housingMonthly * TOTAL_MONTHS;
+            const totalLiving = monthlyLiving * TOTAL_MONTHS;
+            const total4Years = totalTuition + totalHousing + totalLiving;
+
+            // 실시간 뷰 업데이트 (만 원 단위로 가독성 높임)
+            const currentTotal4Years = document.getElementById('currentTotal4Years');
+            if (currentTotal4Years) {
+                currentTotal4Years.innerText = formatKoreanCurrency(total4Years);
+            }
+
+            // 퍼센티지 및 바 그래프 업데이트
+            const barTuition = document.getElementById('barTuition');
+            const barHousing = document.getElementById('barHousing');
+            const barLiving = document.getElementById('barLiving');
+            
+            const pctTuitionEl = document.getElementById('pctTuition');
+            const pctHousingEl = document.getElementById('pctHousing');
+            const pctLivingEl = document.getElementById('pctLiving');
+
+            if (total4Years > 0) {
+                const pctTuition = Math.round((totalTuition / total4Years) * 100);
+                const pctHousing = Math.round((totalHousing / total4Years) * 100);
+                const pctLiving = Math.round((totalLiving / total4Years) * 100);
+
+                if(barTuition) barTuition.style.width = `${pctTuition}%`;
+                if(barHousing) barHousing.style.width = `${pctHousing}%`;
+                if(barLiving) barLiving.style.width = `${pctLiving}%`;
+
+                if(pctTuitionEl) pctTuitionEl.innerText = pctTuition;
+                if(pctHousingEl) pctHousingEl.innerText = pctHousing;
+                if(pctLivingEl) pctLivingEl.innerText = pctLiving;
+            } else {
+                if(barTuition) barTuition.style.width = '0%';
+                if(barHousing) barHousing.style.width = '0%';
+                if(barLiving) barLiving.style.width = '0%';
+                if(pctTuitionEl) pctTuitionEl.innerText = '0';
+                if(pctHousingEl) pctHousingEl.innerText = '0';
+                if(pctLivingEl) pctLivingEl.innerText = '0';
+            }
+        }
+
+        // 3. 시나리오 저장 및 렌더링
+        function saveCurrentScenario() {
+            const activeHousing = document.querySelector('input[name="housingType"]:checked').value;
+            const activeUniv = document.querySelector('input[name="univType"]:checked').value;
+            const saveKey = `${activeUniv}-${activeHousing}`;
+            
+            const housingMonthly = parseNumber(document.getElementById(`${activeHousing}Cost`).value);
+            const semesterTuition = parseNumber(document.getElementById('tuitionCost').value) + parseNumber(document.getElementById('bookCost').value);
+            const monthlyLiving = parseNumber(document.getElementById('foodCost').value) + 
+                                  parseNumber(document.getElementById('clothesCost').value) + 
+                                  parseNumber(document.getElementById('phoneCost').value) + 
+                                  parseNumber(document.getElementById('miscCost').value);
+
+            const total4Years = (semesterTuition * TOTAL_SEMESTERS) + (housingMonthly * TOTAL_MONTHS) + (monthlyLiving * TOTAL_MONTHS);
+
+            // 객체에 저장
+            savedScenarios[saveKey] = {
+                total: total4Years,
+                housingMonthly: housingMonthly,
+                monthlyLiving: monthlyLiving,
+                semesterTuition: semesterTuition
+            };
+
+            // 화면에 반영
+            renderSavedScenarios();
+            
+            // 시각적 피드백 (버튼 이펙트)
+            const btn = document.getElementById('btnSaveScenario');
+            if (btn) {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = `<i data-lucide="check" class="w-5 h-5"></i><span>저장 완료!</span>`;
+                btn.classList.add('bg-green-500');
+                btn.classList.remove('bg-blue-500');
+                lucide.createIcons();
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.classList.remove('bg-green-500');
+                    btn.classList.add('bg-blue-500');
+                    lucide.createIcons();
+                }, 1000);
+            }
+        }
+
+        function renderSavedScenarios() {
+            const univs = ['national', 'private'];
+            const housings = ['dorm', 'rent', 'commute'];
+
+            univs.forEach(u => {
+                housings.forEach(h => {
+                    const type = `${u}-${h}`;
+                    const data = savedScenarios[type];
+                    const emptySlot = document.getElementById(`slot-${type}-empty`);
+                    const dataSlot = document.getElementById(`slot-${type}-data`);
+
+                    if (data && emptySlot && dataSlot) {
+                        // 데이터가 있으면 표시
+                        emptySlot.classList.add('hidden-element');
+                        dataSlot.classList.remove('hidden-element');
+
+                        document.getElementById(`saved-${type}-total`).innerText = formatKoreanCurrency(data.total);
+                        document.getElementById(`saved-${type}-housing`).innerText = formatKoreanCurrency(data.housingMonthly);
+                        document.getElementById(`saved-${type}-living`).innerText = formatKoreanCurrency(data.monthlyLiving);
+                        document.getElementById(`saved-${type}-tuition`).innerText = formatKoreanCurrency(data.semesterTuition);
+                    } else if (emptySlot && dataSlot) {
+                        // 데이터가 없으면 안내문구 표시
+                        emptySlot.classList.remove('hidden-element');
+                        dataSlot.classList.add('hidden-element');
+                    }
+                });
+            });
+        }
+
+        // 초기화 실행
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSelectionUI();
+            calculateCurrent();
+            renderSavedScenarios();
+        });
+
+    </script>
+</body>
+</html>
